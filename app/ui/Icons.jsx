@@ -1,0 +1,10 @@
+const I = ({ d, ...p }) => <svg className="ico" viewBox="0 0 24 24" aria-hidden="true" {...p}>{[].concat(d).map((x) => <path key={x} d={x} />)}</svg>;
+export const Arrow = () => <I d="M5 12h14M13 6l6 6-6 6" />;
+export const Back = () => <I d="M19 12H5M11 6l-6 6 6 6" />;
+export const Phone = () => <I d="M6.5 4h3l1.5 4.5-2 1.5a12 12 0 0 0 5 5l1.500-2 4.500 1.500v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 6.200 2 2 0 0 1 6.500 4Z" />;
+export const Close = () => <I d="M6 6l12 12M18 6L6 18" />;
+export const Menu = () => <I d="M4 8h16M4 16h16" />;
+export const Plus = () => <I d="M12 5v14M5 12h14" />;
+export const Check = () => <I d="M5 12.500l4.500 4.500L19 7.500" />;
+export const Pin = () => <I d={['M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z', 'M12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z']} />;
+export const Play = () => <svg className="ico ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" /></svg>;

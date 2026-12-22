@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/* ── Токени. Дві основи + один акцент; шрифти приходять з layout.jsx ── */
+@theme {
+  --color-dark: #141b19;
+  --color-dark-2: #1f2926;
+  --color-light: #f2f4f0;
+  --color-light-2: #dde5df;
+  --color-accent: #4b7a6a;
+  --color-on-accent: #ffffff;
+  --font-display: var(--f-display), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--f-display), ui-sans-serif, system-ui, sans-serif;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  /* одна кольорова обробка для всіх фото сторінки — міняти тут, а не по одному фото */
+  --grade: none; /* фото вже зведені в один тон у scratch/photos.py */
+  --wrap: min(1320px, 100% - 2 * clamp(20px, 4vw, 56px));
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font-body); background: var(--color-light); color: var(--color-dark); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+p { text-wrap: pretty; }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+@utility wrap { width: var(--wrap); margin-inline: auto; }
+@utility grade { filter: var(--grade); }
+
+/* ── Типографіка: великий заголовок ≈ третина першого екрана ── */
+@utility t-hero { font-size: clamp(2.6rem, 7.4vw, 7rem); line-height: 0.98; letter-spacing: -0.035em; font-weight: 400; }
+@utility t-h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 400; }
+@utility t-lead { font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.5; }
+@utility t-label { font-size: 0.8125rem; letter-spacing: 0.01em; opacity: 0.7; }
+
+/* Компонентні класи живуть у шарі components: утиліти Tailwind (hidden, px-*, min-h-*) їх перебивають без !important */
+@layer components {
+  /* ── Кнопки: натискання відчутне, 44px мінімум ── */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; padding: 0 1.4rem; border-radius: 999px; font-weight: 600; font-size: 0.95rem; white-space: nowrap; transition: transform 0.16s var(--ease-out-soft), background-color 0.2s, color 0.2s, border-color 0.2s; }
+  .btn:active { transform: scale(0.97); }
+  .btn--accent { background: var(--color-accent); color: var(--color-on-accent); }
+  .btn--glass { background: color-mix(in srgb, #fff 14%, transparent); color: #fff; border: 1px solid color-mix(in srgb, #fff 28%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .btn--line { border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn--accent:hover { background: color-mix(in srgb, var(--color-accent) 86%, #fff); }
+    .btn--glass:hover { background: color-mix(in srgb, #fff 24%, transparent); }
+    .btn--line:hover { border-color: currentColor; }
+  }
+
+  /* ── Скло поверх фото ── */
+  .glass { background: color-mix(in srgb, #fff 12%, transparent); border: 1px solid color-mix(in srgb, #fff 22%, transparent); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); color: #fff; border-radius: 18px; }
+  .glass--dark { background: color-mix(in srgb, var(--color-dark) 55%, transparent); }
+
+  /* ── Свайпер (Embla) ── */
+  .car { position: relative; max-width: 100%; --ink: currentColor; }
+  .car__viewport { overflow: hidden; border-radius: 18px; }
+  .car__track { display: flex; touch-action: pan-y pinch-zoom; margin-left: calc(var(--gap) * -1); }
+  .car__slide { flex: 0 0 var(--slide); min-width: 0; padding-left: var(--gap); }
+  .car__ui { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  .car__dots { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .car__dots button { width: 8px; height: 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 24%, transparent); transition: width 0.3s var(--ease-out-soft), background 0.3s; }
+  .car__dots button.is-on { width: 24px; background: var(--color-accent); }
+  .car__arrows { display: flex; gap: 8px; flex: none; }
+  .car__arrows button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, currentColor 22%, transparent); display: grid; place-items: center; transition: background 0.2s, color 0.2s, opacity 0.2s, transform 0.16s; }
+  .car__arrows button:active { transform: scale(0.95); }
+  .car__arrows button:disabled { opacity: 0.3; cursor: default; }
+  @media (hover: hover) and (pointer: fine) { .car__arrows button:hover:not(:disabled) { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); } }
+  @media (min-width: 900px) { .car__slide { flex-basis: var(--desk); } }
+
+  /* ── «Було / стало»: шов під кутом (--s — нахил, 0% = вертикальний) ── */
+  .ba { --p: 50%; --s: 0%; position: relative; overflow: hidden; border-radius: 18px; touch-action: pan-y; user-select: none; cursor: ew-resize; }
+  .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .ba__after { clip-path: polygon(calc(var(--p) + var(--s)) 0, 100% 0, 100% 100%, calc(var(--p) - var(--s)) 100%); }
+  .ba__seam { position: absolute; inset: 0; background: var(--color-accent); pointer-events: none; clip-path: polygon(calc(var(--p) + var(--s) - 1.5px) 0, calc(var(--p) + var(--s) + 1.5px) 0, calc(var(--p) - var(--s) + 1.5px) 100%, calc(var(--p) - var(--s) - 1.5px) 100%); }
+  .ba__handle { position: absolute; top: 50%; left: var(--p); width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); display: grid; place-items: center; box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); cursor: ew-resize; transition: transform 0.16s var(--ease-out-soft); }
+  .ba__handle:active { transform: scale(0.94); }
+  .ba__handle:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .ba__tag { position: absolute; bottom: 14px; padding: 7px 14px; border-radius: 999px; font-size: 0.875rem; font-weight: 600; pointer-events: none; }
+}
+
+/* ── Стан до анімації: ховаємо лише коли JS точно працює (html.js ставить layout) ── */
+html.js [data-reveal] { opacity: 0; }
+html.js .rt { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal] { opacity: 1; }
+  html.js .rt { visibility: visible; }
+}
+
+/* ── Кадр сторінки: фото й темні блоки стоять у світлій рамі ── */
+:root { --m: clamp(8px, 0.85vw, 14px); --r: clamp(18px, 1.8vw, 28px); --pad: clamp(20px, 3.1vw, 52px); }
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ── Перший екран ── */
+.hx { position: relative; isolation: isolate; margin: var(--m); height: calc(100svh - 2 * var(--m)); min-height: 640px; max-height: 1100px; border-radius: var(--r); overflow: hidden; background: #9db3a9; display: flex; flex-direction: column; justify-content: space-between; }
+.hx__ph { display: block; position: absolute; inset: 0; z-index: -1; }
+.hx__ph img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 100% 40%; animation: clear 1.5s var(--ease-out-soft) both; }
+/* матове скло прояснюється один раз, на вході */
+@keyframes clear { from { filter: blur(26px) brightness(1.12); transform: scale(1.07); } to { filter: blur(0) brightness(1); transform: none; } }
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: clamp(14px, 1.7vw, 26px) var(--pad); }
+.logo { display: inline-flex; align-items: center; gap: 10px; justify-self: start; min-height: 44px; font-weight: 600; font-size: 1.5rem; letter-spacing: -0.03em; }
+.logo img { height: 34px; width: auto; filter: brightness(0) saturate(0); opacity: 0.92; }
+.top nav { display: flex; gap: clamp(18px, 2.1vw, 34px); font-size: 1rem; font-weight: 500; }
+.top nav a { padding: 11px 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 1.5px no-repeat; transition: background-size 0.35s var(--ease-out-soft); }
+.top__tel { justify-self: end; margin-right: calc(clamp(14px, 1.5vw, 24px) - var(--pad)); display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 20px 0 16px; border-radius: 16px; background: rgb(244 248 245 / 0.8); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); font-weight: 600; font-variant-numeric: tabular-nums; }
+.top--on nav, .top--on .top__tel { color: var(--color-dark); }
+
+.hx__copy { padding: 0 var(--pad) clamp(28px, 4.6vh, 56px); max-width: 62%; }
+.hx h1 { font-size: clamp(2.8rem, min(6.15vw, 11.6vh), 7.4rem); line-height: 0.98; letter-spacing: -0.045em; font-weight: 500; text-wrap: initial; }
+.hx__lead { margin-top: clamp(16px, 2.4vh, 26px); font-size: clamp(1.0625rem, 1.32vw, 1.3125rem); line-height: 1.42; max-width: 33em; font-weight: 450; }
+.hx__cta { margin-top: clamp(22px, 3.6vh, 38px); display: flex; align-items: center; gap: 10px 26px; flex-wrap: wrap; }
+.cta { display: inline-flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 62px; padding: 7px 7px 7px 26px; border-radius: 18px; background: var(--color-dark); color: #fff; font-weight: 600; font-size: 1.0625rem; transition: background 0.25s, transform 0.16s var(--ease-out-soft); }
+.cta i { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; background: #cfe0d6; color: var(--color-dark); transition: background 0.25s; }
+.cta i .ico { transition: transform 0.35s var(--ease-out-soft); }
+.cta:active { transform: scale(0.98); }
+.cta--light { background: #fff; color: var(--color-dark); }
+.link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 1.0625rem; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 100% 1.5px no-repeat; transition: background-size 0.35s var(--ease-out-soft); }
+
+.say { position: absolute; right: clamp(14px, 1.5vw, 24px); bottom: clamp(14px, 1.5vw, 24px); width: clamp(250px, 20.5vw, 330px); padding: 20px 20px 18px; border-radius: 18px; background: rgb(244 248 245 / 0.8); backdrop-filter: blur(22px) saturate(1.15); -webkit-backdrop-filter: blur(22px) saturate(1.15); }
+.say blockquote { font-size: 1.125rem; line-height: 1.32; letter-spacing: -0.012em; font-weight: 500; }
+.say figcaption { margin-top: 8px; font-size: 0.875rem; opacity: 0.78; }
+.say footer { margin-top: 14px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); display: flex; align-items: center; gap: 11px; font-size: 0.875rem; line-height: 1.3; }
+.say b { font-size: 1.875rem; line-height: 1; letter-spacing: -0.04em; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ── Лікарки ── */
+.sec { padding-block: clamp(72px, 9.6vw, 148px) clamp(64px, 8vw, 120px); }
+.h2 { font-size: clamp(2.2rem, 4.7vw, 4.6rem); line-height: 1; letter-spacing: -0.042em; font-weight: 500; }
+.docs__head { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px 64px; align-items: end; }
+.docs__head p { font-size: 1.1875rem; line-height: 1.45; max-width: 30em; }
+.docs { margin-top: clamp(32px, 4.4vw, 64px); display: grid; grid-template-columns: 1.42fr 1fr 1fr; gap: clamp(12px, 1.3vw, 20px); }
+.doc { display: block; }
+.doc__ph { position: relative; overflow: hidden; border-radius: var(--r); height: clamp(420px, 42vw, 620px); background: var(--color-light-2); }
+.doc__ph img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); transition: transform 0.9s var(--ease-out-soft); }
+.doc__t { display: flex; justify-content: space-between; gap: 16px; padding: 18px 4px 0; }
+.doc h3 { font-size: 1.4375rem; line-height: 1.15; letter-spacing: -0.025em; font-weight: 600; }
+.doc p { margin-top: 6px; font-size: 1rem; line-height: 1.42; color: color-mix(in srgb, var(--color-dark) 76%, transparent); }
+.doc__go { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--color-light-2); transition: background 0.25s, color 0.25s; }
+
+/* ── Послуги ── */
+.srv { margin: var(--m); border-radius: var(--r); background: var(--color-dark); color: #eef3ef; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); gap: clamp(24px, 4vw, 72px); padding: var(--m); }
+.srv__l { padding: clamp(36px, 5.4vw, 88px) 0 clamp(28px, 4vw, 64px) calc(var(--pad) - var(--m)); }
+.srv ul { margin-top: clamp(28px, 3.6vw, 56px); }
+.srv li a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) 24px; gap: 20px; align-items: center; padding: 20px 0; border-top: 1px solid rgb(238 243 239 / 0.16); transition: padding 0.35s var(--ease-out-soft), color 0.25s; }
+.srv li b { font-weight: 500; font-size: clamp(1.3125rem, 1.75vw, 1.6875rem); letter-spacing: -0.025em; line-height: 1.15; }
+.srv li span { font-size: 1rem; line-height: 1.4; color: rgb(238 243 239 / 0.72); }
+.srv__ph { border-radius: calc(var(--r) - 6px); overflow: hidden; min-height: 100%; position: relative; }
+.srv__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+
+@media (hover: hover) and (pointer: fine) {
+  .top nav a:hover { background-size: 100% 1.5px; }
+  .cta:hover { background: #26332f; } .cta--light:hover { background: #e9f1ec; } .cta:hover i .ico { transform: translateX(3px); }
+  .link:hover { background-size: 0 1.5px; background-position: 100% calc(100% - 9px); }
+  .doc:hover img { transform: scale(1.03); } .doc:hover .doc__go { background: var(--color-dark); color: #fff; }
+  .srv li a:hover { padding-left: 14px; color: #cfe0d6; }
+}
+@media (max-width: 1240px) and (min-width: 900px) { .top nav { gap: 16px; font-size: 0.9375rem; } .hx__copy { max-width: 50%; } .hx h1 { font-size: 5vw; } .hx__lead { max-width: 21em; } .hx .link { display: none; } .say { width: 232px; padding: 16px; } .say blockquote { font-size: 1rem; } }
+.tapbar { display: none; }
+@media (max-width: 899px) {
+  .hx { height: auto; min-height: 0; max-height: none; background: #12171a; display: block; }
+  .hx__ph { position: relative; z-index: auto; height: min(calc(100svh - 208px), 168vw); min-height: 430px; overflow: hidden; }
+  .hx__ph img { object-position: 60% 0; }
+  .top { position: absolute; z-index: 2; inset: 0 0 auto; grid-template-columns: 1fr auto; padding: 12px 12px 12px 18px; }
+  .top nav { display: none; }
+  .logo { font-size: 1.375rem; } .logo img { height: 28px; }
+  .top__tel { margin: 0; padding: 0; width: 48px; height: 48px; justify-content: center; border-radius: 14px; background: rgb(244 248 245 / 0.72); }
+  .top__tel span { display: none; }
+  .hx__copy { max-width: none; padding: 0; }
+  .hx h1 { position: absolute; z-index: 1; left: 18px; right: 12px; top: 78px; font-size: clamp(2.45rem, 11.6vw, 3.6rem); }
+  .hx__low { padding: 18px 18px 20px; color: #eef3ef; }
+  .hx__lead { margin: 0; font-size: 1.0625rem; }
+  .hx__cta { margin-top: 16px; } .hx__cta .cta { width: 100%; } .hx .link { display: none; }
+  .hx .cta { background: #fff; color: var(--color-dark); }
+  .say { position: static; width: auto; margin: 0 10px 10px; background: rgb(238 243 239 / 0.1); color: #eef3ef; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .docs__head { grid-template-columns: 1fr; }
+  .docs { grid-template-columns: 1fr; gap: 32px; }
+  .doc__ph { height: 112vw; max-height: 620px; }
+  .srv { grid-template-columns: 1fr; gap: 0; }
+  .srv__ph { min-height: 0; height: 72vw; order: -1; }
+  .srv__l { padding: 34px 12px 20px; }
+  .srv li a { grid-template-columns: minmax(0, 1fr) 24px; gap: 4px 16px; padding: 18px 0; }
+  .srv li span { grid-column: 1; } .srv li .ico { grid-column: 2; grid-row: 1 / span 2; }
+}
+/* планшет сторч: текст і кнопка не розтягуються на всю ширину */
+@media (min-width: 600px) and (max-width: 899px) {
+  .hx__ph { height: calc(100svh - 230px); }
+  .hx__ph img { object-position: 60% 20%; }
+  .hx h1 { font-size: 4.4rem; left: 28px; top: 92px; } .top { padding-inline: 28px 18px; }
+  .hx__low { padding: 24px 28px 26px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+  .hx__cta { margin: 0; }
+  .docs { grid-template-columns: 1fr 1fr; } .doc:first-child { grid-column: 1 / -1; } .doc__ph { height: 60vw; }
+}
+@media (prefers-reduced-motion: reduce) { .hx__ph img { animation: none; } }
